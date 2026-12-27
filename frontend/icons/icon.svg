@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Estúdio IA BR">
+  <rect width="512" height="512" rx="112" fill="#141411"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="#1D1C17" stroke="#2F2D25" stroke-width="8"/>
+  <polygon points="196,154 374,256 196,358" fill="#F59E0B"/>
+  <path d="M138 212v88M112 234v44" stroke="#22C55E" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="378" cy="146" r="22" fill="#22C55E"/>
+</svg>

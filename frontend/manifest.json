@@ -1,0 +1,20 @@
+{
+  "name": "Estúdio IA BR",
+  "short_name": "Estúdio IA",
+  "description": "Crie vídeos, imagens, sons, dublagem brasileira e perfis de voz direto do seu Android.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11110f",
+  "theme_color": "#11110f",
+  "icons": [
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

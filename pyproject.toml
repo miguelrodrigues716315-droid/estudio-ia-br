@@ -1,0 +1,9 @@
+[project]
+name = "estudio-ia-br"
+version = "1.0.0"
+description = "Estúdio IA tudo-em-um mobile-first (Android/PWA) em Português do Brasil."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

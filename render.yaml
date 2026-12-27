@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: estudio-ia-br
+    runtime: docker
+    plan: free
+    region: oregon
+    autoDeploy: true
+    healthCheckPath: /api/health
+    envVars:
+      - key: ESTUDIO_DATA_DIR
+        value: /tmp/estudio-data
+      - key: MAX_UPLOAD_MB
+        value: "60"

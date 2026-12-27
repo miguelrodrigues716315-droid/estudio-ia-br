@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#11110f" />
+  <meta name="description" content="Estúdio IA BR: crie vídeos, imagens, sons, efeitos sonoros, dublagem brasileira e perfis de voz direto do seu celular Android." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Estúdio IA BR — Vídeo, Imagem, Som &amp; Dublagem</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/icons/icon.svg" alt="" class="brand-mark" />
+      <div class="brand-text">
+        <h1>Estúdio IA BR</h1>
+        <span class="brand-sub">Pocket Studio · Android</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="installPwaBtn" class="btn-install" type="button" hidden>Instalar</button>
+      <span id="statusBadge" class="status-chip" title="Status do servidor">
+        <span class="status-dot"></span>
+        <span id="statusText">Online</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- ABA: VÍDEO -->
+    <section class="panel is-active" id="panel-video" data-panel="video" aria-labelledby="heading-video">
+      <div class="panel-header">
+        <h2 id="heading-video">Criar Vídeo</h2>
+        <p>Junte cenas (geradas por IA ou da sua galeria), narração em português, trilha leve e legendas automáticas.</p>
+      </div>
+
+      <form id="videoForm" class="card form-stack">
+        <div class="field">
+          <label for="videoTopic">Tema do vídeo</label>
+          <input id="videoTopic" name="topic" type="text" placeholder="Ex.: 3 curiosidades sobre o espaço que ninguém conta" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="videoPersona">Personalidade / Voz</label>
+            <select id="videoPersona" name="persona_id"></select>
+          </div>
+          <div class="field">
+            <label for="videoAspect">Formato</label>
+            <select id="videoAspect" name="aspect">
+              <option value="9:16" selected>9:16 (Reels / TikTok / Shorts)</option>
+              <option value="16:9">16:9 (YouTube horizontal)</option>
+              <option value="1:1">1:1 (Feed quadrado)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="videoScript">Roteiro narrado (PT-BR)</label>
+            <button id="btnGenScript" class="btn-link" type="button">Gerar roteiro</button>
+          </div>
+          <textarea id="videoScript" name="script" rows="4" placeholder="Cole seu texto ou toque em 'Gerar roteiro' usando o tema acima."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="videoScenes">Cenas por texto <span class="hint">(1 por linha, opcional)</span></label>
+          <textarea id="videoScenes" name="scene_prompts" rows="3" placeholder="astronauta flutuando em nebulosa dourada&#10;terra vista do espaço em luz quente"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="videoImages">Ou envie fotos da galeria <span class="hint">(opcional)</span></label>
+          <input id="videoImages" name="images" type="file" accept="image/*" multiple />
+        </div>
+
+        <div class="row-2">
+          <label class="toggle">
+            <input id="videoBgMusic" name="add_bg_music" type="checkbox" checked />
+            <span>Trilha de fundo suave</span>
+          </label>
+          <label class="toggle">
+            <input id="videoSubtitles" name="burn_subtitles" type="checkbox" checked />
+            <span>Queimar legendas</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="videoBgPreset">Clima do fundo</label>
+          <select id="videoBgPreset" name="bg_preset">
+            <option value="lofi">Trilha ambiente suave</option>
+            <option value="chuva">Chuva leve</option>
+            <option value="ambience">Textura neutra</option>
+          </select>
+        </div>
+
+        <button id="btnCreateVideo" class="btn-primary" type="submit">Renderizar vídeo MP4</button>
+      </form>
+
+      <div id="videoResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- ABA: IMAGEM -->
+    <section class="panel" id="panel-image" data-panel="image" aria-labelledby="heading-image">
+      <div class="panel-header">
+        <h2 id="heading-image">Criar Imagem</h2>
+        <p>Gere cenas, capas e thumbnails prontas para usar nos seus vídeos ou baixar direto para a galeria.</p>
+      </div>
+
+      <form id="imageForm" class="card form-stack">
+        <div class="field">
+          <label for="imagePrompt">Descreva a imagem</label>
+          <textarea id="imagePrompt" rows="3" required placeholder="Ex.: estúdio de podcast acolhedor à noite com microfone dourado, iluminação quente, estilo cinematográfico"></textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="imageAspect">Proporção</label>
+            <select id="imageAspect">
+              <option value="9:16" selected>9:16 Vertical</option>
+              <option value="16:9">16:9 Capa YouTube</option>
+              <option value="1:1">1:1 Quadrada</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="imageStyle">Estilo</label>
+            <select id="imageStyle">
+              <option value="cinematic photography, high detail, natural light">Cinematográfico</option>
+              <option value="vibrant 3d animation render, clean lighting">Animação 3D</option>
+              <option value="modern editorial illustration, warm palette">Ilustração Editorial</option>
+              <option value="dramatic youtube thumbnail, sharp focus, high contrast">Thumbnail de Impacto</option>
+              <option value="">Livre</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btnCreateImage" class="btn-primary" type="submit">Gerar imagem</button>
+      </form>
+
+      <div id="imageResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- ABA: SOM & SFX -->
+    <section class="panel" id="panel-audio" data-panel="audio" aria-labelledby="heading-audio">
+      <div class="panel-header">
+        <h2 id="heading-audio">Sons, SFX &amp; Música</h2>
+        <p>Gere efeitos sonoros e fundos musicais. Conecte o <strong>Mirli</strong> em Ajustes para modelos de IA completos.</p>
+      </div>
+
+      <form id="audioForm" class="card form-stack">
+        <div class="row-2">
+          <div class="field">
+            <label for="audioMode">Tipo</label>
+            <select id="audioMode">
+              <option value="sfx" selected>Efeito sonoro (SFX)</option>
+              <option value="music">Música / Trilha</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="audioDuration">Duração (segundos)</label>
+            <input id="audioDuration" type="number" min="1" max="30" step="0.5" value="4" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="audioPreset">Atalho rápido</label>
+          <select id="audioPreset">
+            <option value="">Detectar pela descrição</option>
+            <option value="whoosh">Whoosh (transição)</option>
+            <option value="impacto">Impacto / Boom grave</option>
+            <option value="chime">Chime / Notificação</option>
+            <option value="chuva">Chuva suave</option>
+            <option value="lofi">Trilha ambiente suave</option>
+            <option value="ambience">Ambiente neutro</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="audioPrompt">Descrição do som</label>
+          <input id="audioPrompt" type="text" required placeholder="Ex.: whoosh cinematográfico suave para transição" />
+        </div>
+
+        <button id="btnCreateAudio" class="btn-primary" type="submit">Gerar áudio WAV</button>
+      </form>
+
+      <div id="audioResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- ABA: DUBLAGEM PT-BR -->
+    <section class="panel" id="panel-dub" data-panel="dub" aria-labelledby="heading-dub">
+      <div class="panel-header">
+        <h2 id="heading-dub">Dublagem Brasileira</h2>
+        <p>Envie um vídeo do seu celular para adaptar e dublar em Português do Brasil com normalização natural e legenda SRT.</p>
+      </div>
+
+      <form id="dubForm" class="card form-stack">
+        <div class="field">
+          <label for="dubVideo">Vídeo do celular (MP4 / MOV / WebM)</label>
+          <input id="dubVideo" type="file" accept="video/*" required />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="dubSourceLang">Idioma original</label>
+            <select id="dubSourceLang">
+              <option value="en" selected>Inglês → PT-BR</option>
+              <option value="es">Espanhol → PT-BR</option>
+              <option value="fr">Francês → PT-BR</option>
+              <option value="pt">Já está em Português</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dubPersona">Voz / Personalidade</label>
+            <select id="dubPersona"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dubManualText">Texto / roteiro para dublar <span class="hint">(opcional se Groq/OpenAI configurado)</span></label>
+          <textarea id="dubManualText" rows="3" placeholder="Cole a fala original ou já em português. Sem chave Whisper, este campo faz a dublagem na hora!"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="dubOrigVol">Volume do áudio original ao fundo: <span id="dubOrigVolLabel" class="mono">8%</span></label>
+          <input id="dubOrigVol" type="range" min="0" max="0.4" step="0.02" value="0.08" />
+        </div>
+
+        <label class="toggle">
+          <input id="dubBurnSubs" type="checkbox" />
+          <span>Queimar legendas PT-BR no vídeo final</span>
+        </label>
+
+        <button id="btnDubVideo" class="btn-primary" type="submit">Dublar para PT-BR</button>
+      </form>
+
+      <div id="dubResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- ABA: MINHA VOZ & PERSONALIDADE -->
+    <section class="panel" id="panel-voice" data-panel="voice" aria-labelledby="heading-voice">
+      <div class="panel-header">
+        <h2 id="heading-voice">Minha Voz &amp; Personalidade</h2>
+        <p>Teste vozes brasileiras, grave sua própria voz pelo microfone do Android (para clonagem no Colab/Morpheu) e defina seu estilo.</p>
+      </div>
+
+      <form id="ttsForm" class="card form-stack">
+        <h3 class="card-title">Testar narração PT-BR agora</h3>
+        <div class="field">
+          <label for="ttsPersona">Usar perfil</label>
+          <select id="ttsPersona"></select>
+        </div>
+        <div class="field">
+          <label for="ttsText">Texto de teste</label>
+          <textarea id="ttsText" rows="3" required placeholder="Ex.: E aí pessoal! Hoje eu preparei uma dica incrível de R$ 19,90 que economiza 40% do seu tempo às 14:30."></textarea>
+        </div>
+        <label class="toggle">
+          <input id="ttsApplyIntro" type="checkbox" checked />
+          <span>Aplicar saudação e bordão do perfil</span>
+        </label>
+        <button id="btnTestTts" class="btn-primary" type="submit">Gerar fala PT-BR</button>
+      </form>
+
+      <div id="ttsResult" class="result-area" hidden></div>
+
+      <form id="personaForm" class="card form-stack">
+        <h3 class="card-title">Criar perfil com sua personalidade</h3>
+        <div class="field">
+          <label for="pName">Nome do perfil</label>
+          <input id="pName" type="text" required placeholder="Ex.: Minha Voz Natural" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="pVoice">Voz base gratuita</label>
+            <select id="pVoice"></select>
+          </div>
+          <div class="field">
+            <label for="pStyle">Energia</label>
+            <select id="pStyle">
+              <option value="descontraido">Descontraído</option>
+              <option value="energetico">Energético / Viral</option>
+              <option value="storyteller">Narrativo / Calmo</option>
+              <option value="didatico">Didático / Claro</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="pGreeting">Saudação típica</label>
+            <input id="pGreeting" type="text" placeholder="Ex.: Fala, beleza?" />
+          </div>
+          <div class="field">
+            <label for="pCatchphrase">Bordão final</label>
+            <input id="pCatchphrase" type="text" placeholder="Ex.: Tamo junto!" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pInstructions">Como você costuma falar</label>
+          <textarea id="pInstructions" rows="2" placeholder="Ex.: Linguagem simples do Brasil, frases curtas, tom de amigo próximo."></textarea>
+        </div>
+
+        <button id="btnSavePersona" class="btn-secondary" type="submit">Salvar perfil</button>
+      </form>
+
+      <div class="card form-stack">
+        <h3 class="card-title">Perfis salvos &amp; amostra da sua voz</h3>
+        <p class="hint-block">Grave 10–30 segundos em lugar silencioso direto pelo microfone do celular para usar na clonagem de voz via Google Colab / Projeto Morpheu.</p>
+        <div id="personasList" class="persona-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA: AJUSTES & HISTÓRICO -->
+    <section class="panel" id="panel-settings" data-panel="settings" aria-labelledby="heading-settings">
+      <div class="panel-header">
+        <h2 id="heading-settings">Ajustes &amp; Motores</h2>
+        <p>Funciona grátis sem chave. Quando quiser GPU ou clonagem avançada pelo Android, cole aqui a URL do Google Colab.</p>
+      </div>
+
+      <form id="settingsForm" class="card form-stack">
+        <h3 class="card-title">Servidores remotos (GPU / Open Source)</h3>
+        <div class="field">
+          <label for="setCustomTts">URL de Voz/Clonagem (Colab / Morpheu / OmniVoice)</label>
+          <input id="setCustomTts" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        </div>
+        <div class="field">
+          <label for="setMirli">URL do Mirli / Soundbox (SFX &amp; Música IA)</label>
+          <input id="setMirli" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        </div>
+        <div class="field">
+          <label for="setComfy">URL do ComfyUI remoto <span class="hint">(opcional)</span></label>
+          <input id="setComfy" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        </div>
+
+        <h3 class="card-title">Chaves opcionais de nuvem</h3>
+        <div class="field">
+          <label for="setGemini">GEMINI_API_KEY <span class="hint">(roteiro &amp; tradução PT-BR)</span></label>
+          <input id="setGemini" type="password" placeholder="Deixe em branco para manter a atual" />
+        </div>
+        <div class="field">
+          <label for="setGroq">GROQ_API_KEY <span class="hint">(transcrição Whisper ultra rápida)</span></label>
+          <input id="setGroq" type="password" placeholder="Deixe em branco para manter a atual" />
+        </div>
+        <div class="field">
+          <label for="setHf">HF_TOKEN <span class="hint">(FLUX imagens no Hugging Face)</span></label>
+          <input id="setHf" type="password" placeholder="Deixe em branco para manter a atual" />
+        </div>
+        <div class="field">
+          <label for="setOpenai">OPENAI_API_KEY <span class="hint">(opcional)</span></label>
+          <input id="setOpenai" type="password" placeholder="Deixe em branco para manter a atual" />
+        </div>
+
+        <button id="btnSaveSettings" class="btn-primary" type="submit">Salvar ajustes</button>
+        <div id="settingsStatus" class="status-list"></div>
+      </form>
+
+      <div class="card form-stack">
+        <div class="label-row">
+          <h3 class="card-title">Criações recentes</h3>
+          <button id="btnRefreshHistory" class="btn-link" type="button">Atualizar</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-btn is-active" data-tab="video" type="button" id="tab-video">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+      <span>Vídeo</span>
+    </button>
+    <button class="nav-btn" data-tab="image" type="button" id="tab-image">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/></svg>
+      <span>Imagem</span>
+    </button>
+    <button class="nav-btn" data-tab="audio" type="button" id="tab-audio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+      <span>Som</span>
+    </button>
+    <button class="nav-btn" data-tab="dub" type="button" id="tab-dub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12M10 3v2M6 5c0 5 3 9 7 11M13 13l-2 4M15 20l3-7 3 7M16.2 17.5h3.6"/></svg>
+      <span>Dublar</span>
+    </button>
+    <button class="nav-btn" data-tab="voice" type="button" id="tab-voice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
+      <span>Voz</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" type="button" id="tab-settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
