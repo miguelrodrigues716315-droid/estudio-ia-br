@@ -2,7 +2,10 @@
 
 **Estúdio de IA em Português do Brasil, pensado para quem só tem celular Android.**
 
-Crie **vídeos MP4**, **imagens**, **sons/efeitos sonoros (SFX)**, **músicas de fundo**, **dublagem brasileira (PT-BR)** e **perfis com a sua própria voz e personalidade** — tudo numa interface mobile-first instalável como app (PWA) no Chrome do Android.
+Crie **vídeos MP4/WebM**, **imagens**, **sons/efeitos sonoros (SFX)**, **músicas de fundo**, **dublagem brasileira (PT-BR)** e **perfis com a sua própria voz e personalidade** — direto no navegador, **sem precisar instalar nada**.
+
+### 🌐 Abrir o site agora (sem instalar)
+**[https://miguelrodrigues716315-droid.github.io/estudio-ia-br/](https://miguelrodrigues716315-droid.github.io/estudio-ia-br/)**
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/miguelrodrigues716315-droid/estudio-ia-br/blob/main/colab/estudio_gpu_gratis.ipynb)
 

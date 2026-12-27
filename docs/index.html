@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#11110f" />
+  <meta name="description" content="Estúdio IA BR — Site gratuito direto no navegador do Android para criar vídeos, imagens, sons/SFX, dublagem brasileira e perfis de voz." />
+  <title>Estúdio IA BR — Vídeo, Imagem, Som &amp; Dublagem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #11110f;
+      --surface: #1a1916;
+      --surface-raised: #24221d;
+      --input: #141310;
+      --border: #2f2d26;
+      --border-strong: #464238;
+      --text: #f4f1ea;
+      --muted: #a29c90;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-ink: #17130a;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --nav-h: 68px;
+      --topbar-h: 60px;
+      --font-display: "Space Grotesk", system-ui, sans-serif;
+      --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+
+    body {
+      background-image: radial-gradient(circle at 50% -10%, rgba(245, 158, 11, 0.09), transparent 46%);
+      background-attachment: fixed;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: var(--topbar-h);
+      padding: 0 16px;
+      padding-top: env(safe-area-inset-top);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(17, 17, 15, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #1d1c17; border: 1px solid #35322a;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-text h1 {
+      margin: 0; font-family: var(--font-display);
+      font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;
+    }
+    .brand-sub { display: block; font-size: 11px; color: var(--muted); }
+
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; color: var(--muted); white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+    .workspace {
+      width: 100%; max-width: 720px; margin: 0 auto;
+      padding: 18px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px);
+    }
+
+    .panel { display: none; animation: panelFade 0.18s ease-out; }
+    .panel.is-active { display: block; }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header { margin-bottom: 14px; }
+    .panel-header h2 {
+      margin: 0 0 4px; font-family: var(--font-display);
+      font-size: 24px; font-weight: 700; letter-spacing: -0.025em;
+    }
+    .panel-header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+    .card-title {
+      margin: 0; font-family: var(--font-display);
+      font-size: 15px; font-weight: 600;
+    }
+    .form-stack { display: flex; flex-direction: column; gap: 13px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    label { font-size: 13px; font-weight: 600; color: #e2ddd2; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
+    .hint-block { margin: 0; font-size: 13px; color: var(--muted); }
+
+    input[type="text"], input[type="url"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%; background: var(--input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: var(--font-body); font-size: 15px; padding: 11px 12px; outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="file"] {
+      width: 100%; background: var(--input); border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm); color: var(--muted); font-size: 13px; padding: 10px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 76px; }
+
+    .toggle {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer;
+    }
+    .toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    .btn-primary, .btn-secondary, .btn-danger, .btn-link {
+      font-family: var(--font-body); cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary {
+      width: 100%; min-height: 48px; border: none; border-radius: var(--radius-sm);
+      background: var(--accent); color: var(--accent-ink);
+      font-size: 15px; font-weight: 700; padding: 12px 16px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-secondary {
+      min-height: 42px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--surface-raised); color: var(--text);
+      font-size: 14px; font-weight: 600; padding: 9px 14px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-danger {
+      border: 1px solid rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1);
+      color: #fca5a5; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px;
+    }
+    .btn-link {
+      border: none; background: transparent; color: var(--accent);
+      font-size: 13px; font-weight: 600; padding: 2px 4px;
+    }
+
+    .scene-strip {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px;
+    }
+    .scene-thumb {
+      position: relative; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border-strong); aspect-ratio: 9/16; background: #0c0c0a;
+    }
+    .scene-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scene-thumb button {
+      position: absolute; top: 3px; right: 3px; width: 22px; height: 22px;
+      border-radius: 50%; border: none; background: rgba(0, 0, 0, 0.72);
+      color: #fff; font-size: 13px; line-height: 1; cursor: pointer;
+    }
+
+    .result-area { margin-bottom: 14px; }
+    .result-card {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .result-meta {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    }
+    .meta-tag {
+      background: var(--surface-raised); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 7px;
+    }
+    .result-media {
+      width: 100%; border-radius: 10px; background: #090908;
+      max-height: 460px; object-fit: contain; display: block;
+    }
+    audio.result-media { max-height: 54px; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .result-actions a, .result-actions button { flex: 1 1 130px; }
+
+    .text-preview {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-size: 13px; color: #e2ddd2; white-space: pre-wrap;
+    }
+    .info-box {
+      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fde68a; font-size: 12px; border-radius: 8px; padding: 9px 11px;
+    }
+
+    .persona-list { display: flex; flex-direction: column; gap: 10px; }
+    .persona-item {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .persona-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .persona-name { font-weight: 700; font-size: 14px; }
+    .persona-desc { font-size: 12px; color: var(--muted); }
+    .persona-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rec-btn.is-recording { background: rgba(239, 68, 68, 0.22); border-color: var(--danger); color: #fecaca; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 480px) { .preset-grid { grid-template-columns: repeat(2, 1fr); } }
+    .preset-btn {
+      border: 1px solid var(--border-strong); background: var(--input); color: var(--text);
+      border-radius: var(--radius-sm); padding: 10px 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: var(--font-body);
+    }
+    .preset-btn.is-selected { border-color: var(--accent); background: rgba(245, 158, 11, 0.14); color: var(--accent); }
+
+    .progress-wrap {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 999px; height: 10px; overflow: hidden;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s linear; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding: 6px 6px env(safe-area-inset-bottom);
+      background: rgba(17, 17, 15, 0.95); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border-radius: 10px; font-family: var(--font-body); font-size: 11px; font-weight: 600;
+      padding: 4px 2px; cursor: pointer;
+    }
+    .nav-btn svg {
+      width: 21px; height: 21px; fill: none; stroke: currentColor;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .nav-btn.is-active { color: var(--accent); background: rgba(245, 158, 11, 0.11); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);
+      transform: translateX(-50%); z-index: 50;
+      background: #28261f; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); max-width: calc(100vw - 32px); text-align: center;
+    }
+    .mono { font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <polygon points="8,5 20,12 8,19" fill="#f59e0b"/>
+          <path d="M4.5 9v6" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Estúdio IA BR</h1>
+        <span class="brand-sub">Direto no navegador · Sem instalar</span>
+      </div>
+    </div>
+    <span class="status-chip"><span class="status-dot"></span><span id="statusText">Site pronto</span></span>
+  </header>
+
+  <main class="workspace">
+    <!-- VÍDEO -->
+    <section class="panel is-active" id="panel-video" data-panel="video">
+      <div class="panel-header">
+        <h2>Criar Vídeo</h2>
+        <p>Monte vídeos com cenas da galeria ou geradas por IA, legenda PT-BR queimada e trilha sonora — tudo direto no navegador do celular.</p>
+      </div>
+
+      <form id="videoForm" class="card form-stack">
+        <div class="field">
+          <label for="videoTopic">Tema do vídeo</label>
+          <input id="videoTopic" type="text" placeholder="Ex.: 3 segredos para crescer no Instagram em 2026" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="videoPersona">Personalidade / Voz</label>
+            <select id="videoPersona"></select>
+          </div>
+          <div class="field">
+            <label for="videoAspect">Formato</label>
+            <select id="videoAspect">
+              <option value="9:16" selected>9:16 (Reels / TikTok / Shorts)</option>
+              <option value="16:9">16:9 (YouTube)</option>
+              <option value="1:1">1:1 (Quadrado)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="videoScript">Roteiro / Legendas (PT-BR)</label>
+            <button id="btnGenScript" class="btn-link" type="button">Gerar roteiro</button>
+          </div>
+          <textarea id="videoScript" rows="4" placeholder="Escreva seu texto ou toque em 'Gerar roteiro'."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="videoPhotos">Adicionar fotos da galeria <span class="hint">(opcional — ou gere na aba Imagem)</span></label>
+          <input id="videoPhotos" type="file" accept="image/*" multiple />
+          <div id="sceneStrip" class="scene-strip"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="videoDuration">Duração (segundos)</label>
+            <input id="videoDuration" type="number" min="3" max="45" value="8" />
+          </div>
+          <div class="field">
+            <label for="videoBgPreset">Trilha de fundo</label>
+            <select id="videoBgPreset">
+              <option value="lofi" selected>Ambiente suave / Lo-fi</option>
+              <option value="chuva">Chuva leve</option>
+              <option value="none">Sem música</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle">
+          <input id="videoBurnSubs" type="checkbox" checked />
+          <span>Mostrar legendas no vídeo</span>
+        </label>
+
+        <div id="videoProgressWrap" class="progress-wrap" hidden><div id="videoProgressBar" class="progress-bar"></div></div>
+        <button id="btnCreateVideo" class="btn-primary" type="submit">Criar e baixar vídeo</button>
+      </form>
+
+      <div id="videoResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- IMAGEM -->
+    <section class="panel" id="panel-image" data-panel="image">
+      <div class="panel-header">
+        <h2>Criar Imagem</h2>
+        <p>Gere cenas, capas e thumbnails grátis (FLUX) direto do celular — sem instalar nada e sem criar conta.</p>
+      </div>
+
+      <form id="imageForm" class="card form-stack">
+        <div class="field">
+          <label for="imagePrompt">Descreva a imagem</label>
+          <textarea id="imagePrompt" rows="3" required placeholder="Ex.: estúdio aconchegante com microfone dourado à noite, luz quente, cinematográfico"></textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="imageAspect">Proporção</label>
+            <select id="imageAspect">
+              <option value="9:16" selected>9:16 Vertical</option>
+              <option value="16:9">16:9 Capa YouTube</option>
+              <option value="1:1">1:1 Quadrada</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="imageStyle">Estilo</label>
+            <select id="imageStyle">
+              <option value="cinematic photography, high detail, natural lighting">Cinematográfico</option>
+              <option value="vibrant 3d animation render, studio lighting">Animação 3D</option>
+              <option value="editorial digital illustration, warm colors">Ilustração</option>
+              <option value="dramatic youtube thumbnail, sharp focus">Thumbnail</option>
+              <option value="">Livre</option>
+            </select>
+          </div>
+        </div>
+        <button id="btnCreateImage" class="btn-primary" type="submit">Gerar imagem</button>
+      </form>
+
+      <div id="imageResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- SOM & SFX -->
+    <section class="panel" id="panel-audio" data-panel="audio">
+      <div class="panel-header">
+        <h2>Sons, SFX &amp; Música</h2>
+        <p>Sintetize efeitos sonoros e fundos musicais reais e baixe o arquivo WAV direto no celular.</p>
+      </div>
+
+      <form id="audioForm" class="card form-stack">
+        <div class="field">
+          <label>Escolha o tipo de som</label>
+          <div class="preset-grid" id="sfxGrid">
+            <button class="preset-btn is-selected" type="button" data-preset="whoosh">Whoosh</button>
+            <button class="preset-btn" type="button" data-preset="impacto">Impacto</button>
+            <button class="preset-btn" type="button" data-preset="chime">Notificação</button>
+            <button class="preset-btn" type="button" data-preset="chuva">Chuva suave</button>
+            <button class="preset-btn" type="button" data-preset="lofi">Trilha leve</button>
+            <button class="preset-btn" type="button" data-preset="ambience">Ambiente</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="audioDuration">Duração (segundos)</label>
+            <input id="audioDuration" type="number" min="0.5" max="20" step="0.5" value="4" />
+          </div>
+          <div class="field">
+            <label for="audioVolume">Intensidade: <span id="audioVolLabel" class="mono">80%</span></label>
+            <input id="audioVolume" type="range" min="0.2" max="1" step="0.05" value="0.8" />
+          </div>
+        </div>
+
+        <button id="btnCreateAudio" class="btn-primary" type="submit">Gerar áudio WAV</button>
+      </form>
+
+      <div id="audioResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- DUBLAGEM BR -->
+    <section class="panel" id="panel-dub" data-panel="dub">
+      <div class="panel-header">
+        <h2>Dublagem Brasileira</h2>
+        <p>Traduza e adapte qualquer fala para Português do Brasil natural, ouça na voz do seu Android e baixe a legenda SRT pronta.</p>
+      </div>
+
+      <form id="dubForm" class="card form-stack">
+        <div class="field">
+          <label for="dubVideoFile">Vídeo de referência do celular <span class="hint">(opcional para prévia sincronizada)</span></label>
+          <input id="dubVideoFile" type="file" accept="video/*" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="dubSourceLang">Idioma original</label>
+            <select id="dubSourceLang">
+              <option value="en" selected>Inglês → PT-BR</option>
+              <option value="es">Espanhol → PT-BR</option>
+              <option value="fr">Francês → PT-BR</option>
+              <option value="pt">Já está em Português</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dubPersona">Personalidade / Voz</label>
+            <select id="dubPersona"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dubInputText">Texto ou fala do vídeo</label>
+          <textarea id="dubInputText" rows="4" required placeholder="Ex.: Hello friends! Today I will show you how to save 40% of your time with a simple tip that costs R$ 19,90 at 14:30."></textarea>
+        </div>
+
+        <button id="btnDubRun" class="btn-primary" type="submit">Traduzir, adaptar e dublar PT-BR</button>
+      </form>
+
+      <div id="dubResult" class="result-area" hidden></div>
+    </section>
+
+    <!-- VOZ & PERSONALIDADE -->
+    <section class="panel" id="panel-voice" data-panel="voice">
+      <div class="panel-header">
+        <h2>Minha Voz &amp; Personalidade</h2>
+        <p>Grave sua própria voz pelo microfone do celular, salve seu jeito de falar e ouça narrações em português na hora.</p>
+      </div>
+
+      <form id="ttsForm" class="card form-stack">
+        <h3 class="card-title">Ouvir narração PT-BR agora</h3>
+        <div class="field">
+          <label for="ttsPersona">Usar perfil</label>
+          <select id="ttsPersona"></select>
+        </div>
+        <div class="field">
+          <label for="ttsText">Texto de teste</label>
+          <textarea id="ttsText" rows="3" required placeholder="Ex.: E aí! Hoje eu trouxe uma dica de R$ 19,90 que economiza 40% do seu tempo às 14:30."></textarea>
+        </div>
+        <label class="toggle">
+          <input id="ttsApplyIntro" type="checkbox" checked />
+          <span>Aplicar saudação e bordão do perfil</span>
+        </label>
+        <div class="row-2">
+          <button id="btnSpeakNow" class="btn-primary" type="submit">Ouvir fala PT-BR</button>
+          <button id="btnStopSpeak" class="btn-secondary" type="button">Parar áudio</button>
+        </div>
+      </form>
+
+      <div id="ttsResult" class="result-area" hidden></div>
+
+      <form id="personaForm" class="card form-stack">
+        <h3 class="card-title">Criar perfil com sua personalidade</h3>
+        <div class="field">
+          <label for="pName">Nome do perfil</label>
+          <input id="pName" type="text" required placeholder="Ex.: Minha Voz Natural" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="pStyle">Energia</label>
+            <select id="pStyle">
+              <option value="descontraido">Descontraído</option>
+              <option value="energetico">Energético / Viral</option>
+              <option value="storyteller">Narrativo / Calmo</option>
+              <option value="didatico">Didático / Claro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pRate">Velocidade: <span id="pRateLabel" class="mono">1.0x</span></label>
+            <input id="pRate" type="range" min="0.8" max="1.35" step="0.05" value="1.05" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="pGreeting">Saudação típica</label>
+            <input id="pGreeting" type="text" placeholder="Ex.: Fala, beleza?" />
+          </div>
+          <div class="field">
+            <label for="pCatchphrase">Bordão final</label>
+            <input id="pCatchphrase" type="text" placeholder="Ex.: Tamo junto!" />
+          </div>
+        </div>
+        <button class="btn-secondary" type="submit">Salvar perfil no celular</button>
+      </form>
+
+      <div class="card form-stack">
+        <h3 class="card-title">Gravar amostra da sua voz</h3>
+        <p class="hint-block">Grave 10–20 segundos pelo microfone do Android para guardar e baixar sua referência de clonagem (compatível com Projeto Morpheu / OmniVoice / Colab).</p>
+        <div class="persona-controls">
+          <button id="btnRecordVoice" class="btn-secondary rec-btn" type="button">Gravar minha voz</button>
+          <a id="downloadVoiceRef" class="btn-secondary" download="minha_voz_referencia.webm" hidden>Baixar gravação</a>
+        </div>
+        <audio id="voiceRefPlayer" class="result-media" controls hidden></audio>
+      </div>
+
+      <div class="card form-stack">
+        <h3 class="card-title">Perfis salvos</h3>
+        <div id="personasList" class="persona-list"></div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="panel" id="panel-settings" data-panel="settings">
+      <div class="panel-header">
+        <h2>Ajustes &amp; Extras</h2>
+        <p>Este site já funciona 100% sem instalar nada. Se um dia quiser conectar um servidor GPU (Colab / Mirli / Morpheu) ou chave Gemini, salve aqui.</p>
+      </div>
+
+      <form id="settingsForm" class="card form-stack">
+        <div class="field">
+          <label for="setGemini">GEMINI_API_KEY <span class="hint">(opcional — roteiros e traduções mais inteligentes)</span></label>
+          <input id="setGemini" type="password" placeholder="Salva só no seu navegador" />
+        </div>
+        <div class="field">
+          <label for="setMirli">URL do Mirli / Soundbox <span class="hint">(opcional)</span></label>
+          <input id="setMirli" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        </div>
+        <div class="field">
+          <label for="setCustomTts">URL de clonagem (Colab / Morpheu / OmniVoice) <span class="hint">(opcional)</span></label>
+          <input id="setCustomTts" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        </div>
+        <button class="btn-primary" type="submit">Salvar ajustes no navegador</button>
+      </form>
+
+      <div class="card form-stack">
+        <h3 class="card-title">Código &amp; servidor completo</h3>
+        <p class="hint-block">Todo o código-fonte (incluindo versão FastAPI + FFmpeg + Google Colab) está salvo no seu GitHub:</p>
+        <a class="btn-secondary" href="https://github.com/miguelrodrigues716315-droid/estudio-ia-br" target="_blank" rel="noopener">Abrir repositório no GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-btn is-active" data-tab="video" type="button" id="tab-video">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>
+      <span>Vídeo</span>
+    </button>
+    <button class="nav-btn" data-tab="image" type="button" id="tab-image">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/></svg>
+      <span>Imagem</span>
+    </button>
+    <button class="nav-btn" data-tab="audio" type="button" id="tab-audio">
+      <svg viewBox="0 0 24 24"><path d="M4 12v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+      <span>Som</span>
+    </button>
+    <button class="nav-btn" data-tab="dub" type="button" id="tab-dub">
+      <svg viewBox="0 0 24 24"><path d="M4 5h12M10 3v2M6 5c0 5 3 9 7 11M13 13l-2 4M15 20l3-7 3 7M16.2 17.5h3.6"/></svg>
+      <span>Dublar</span>
+    </button>
+    <button class="nav-btn" data-tab="voice" type="button" id="tab-voice">
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
+      <span>Voz</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" type="button" id="tab-settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+    const STORAGE_PERSONAS = "estudio_ia_br_personas_v1";
+    const STORAGE_SETTINGS = "estudio_ia_br_settings_v1";
+
+    const DEFAULT_PERSONAS = [
+      { id: "br-criador", name: "Criador Natural BR", style: "descontraido", rate: 1.05, pitch: 1.0, greeting: "", catchphrase: "", isDefault: true },
+      { id: "br-narradora", name: "Narradora Calma BR", style: "storyteller", rate: 0.96, pitch: 1.08, greeting: "", catchphrase: "", isDefault: true },
+      { id: "br-viral", name: "Shorts / Viral Energético", style: "energetico", rate: 1.18, pitch: 1.04, greeting: "E aí, bora nessa!", catchphrase: "Já salva esse vídeo e segue pra mais!", isDefault: true },
+    ];
+
+    const state = {
+      scenes: [],
+      sfxPreset: "whoosh",
+      personas: loadJson(STORAGE_PERSONAS, DEFAULT_PERSONAS),
+      settings: loadJson(STORAGE_SETTINGS, {}),
+      recorder: null,
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) { return fallback; }
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function toast(msg, err = false) {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.style.borderColor = err ? "#ef4444" : "#464238";
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
+    }
+
+    // --- Navegação ---
+    function switchTab(tab) {
+      $$(".panel").forEach((p) => p.classList.toggle("is-active", p.dataset.panel === tab));
+      $$(".nav-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    $$(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // --- Normalizador PT-BR (mesma lógica do backend Python) ---
+    const UNITS = ["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+    const TENS = ["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+    const HUNDREDS = ["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+
+    function intToPt(n) {
+      if (n < 0) return "menos " + intToPt(-n);
+      if (n < 20) return UNITS[n];
+      if (n < 100) { const t = Math.floor(n/10), u = n%10; return u ? `${TENS[t]} e ${UNITS[u]}` : TENS[t]; }
+      if (n === 100) return "cem";
+      if (n < 1000) { const h = Math.floor(n/100), r = n%100; return r ? `${HUNDREDS[h]} e ${intToPt(r)}` : HUNDREDS[h]; }
+      if (n < 1000000) {
+        const th = Math.floor(n/1000), r = n%1000;
+        const p = th === 1 ? "mil" : `${intToPt(th)} mil`;
+        return r ? `${p}${r < 100 || r%100 === 0 ? " e " : " "}${intToPt(r)}` : p;
+      }
+      return String(n);
+    }
+
+    function normalizePtBr(text) {
+      let out = String(text || "").replace(/\s+/g, " ").trim();
+      out = out.replace(/R\$\s*(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{2}))?/g, (_, iStr, cStr) => {
+        const val = parseInt(iStr.replace(/\./g, ""), 10);
+        let res = `${intToPt(val)} ${val === 1 ? "real" : "reais"}`;
+        if (cStr && parseInt(cStr, 10) > 0) {
+          const c = parseInt(cStr, 10);
+          res += ` e ${intToPt(c)} ${c === 1 ? "centavo" : "centavos"}`;
+        }
+        return res;
+      });
+      out = out.replace(/\b(\d+)\s*%/g, (_, d) => `${intToPt(parseInt(d, 10))} por cento`);
+      out = out.replace(/\b(\d{1,2}):(\d{2})\b/g, (m, hStr, mStr) => {
+        const h = parseInt(hStr, 10), min = parseInt(mStr, 10);
+        if (h > 23 || min > 59) return m;
+        return min === 0 ? (h === 1 ? "uma hora" : `${intToPt(h)} horas`) : `${intToPt(h)} e ${intToPt(min)}`;
+      });
+      const rules = [
+        [/\btelemóvel\b/gi, "celular"], [/\bficheiro\b/gi, "arquivo"], [/\butilizador\b/gi, "usuário"],
+        [/\bautocarro\b/gi, "ônibus"], [/\bcomboio\b/gi, "trem"], [/\becrã\b/gi, "tela"],
+        [/\bpalavra-passe\b/gi, "senha"], [/\bequipa\b/gi, "equipe"], [/\bmuito fixe\b/gi, "muito legal"],
+        [/\bfixe\b/gi, "legal"], [/\bvc\b/gi, "você"], [/\bpq\b/gi, "porque"], [/\btbm?\b/gi, "também"],
+      ];
+      for (const [re, rep] of rules) out = out.replace(re, rep);
+      return out.replace(/\s+([,.!?;:])/g, "$1").trim();
+    }
+
+    function applyPersona(text, p) {
+      let out = (text || "").trim();
+      if (!p) return out;
+      if (p.greeting && !out.toLowerCase().startsWith(p.greeting.toLowerCase().slice(0, 8))) {
+        out = `${p.greeting} ${out}`;
+      }
+      if (p.catchphrase && !out.toLowerCase().includes(p.catchphrase.toLowerCase())) {
+        if (!/[.!?]$/.test(out)) out += ".";
+        out = `${out} ${p.catchphrase}`;
+      }
+      return out;
+    }
+
+    function splitSentences(text, maxChars = 64) {
+      const parts = String(text || "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+      const out = [];
+      for (const part of parts) {
+        if (part.length <= maxChars) { out.push(part); continue; }
+        let cur = "";
+        for (const w of part.split(" ")) {
+          const cand = (cur + " " + w).trim();
+          if (cand.length <= maxChars) cur = cand;
+          else { if (cur) out.push(cur); cur = w; }
+        }
+        if (cur) out.push(cur);
+      }
+      return out;
+    }
+
+    function fmtSrtTime(sec) {
+      sec = Math.max(0, sec);
+      const hh = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const ss = String(Math.floor(sec % 60)).padStart(2, "0");
+      const ms = String(Math.floor((sec % 1) * 1000)).padStart(3, "0");
+      return `${hh}:${mm}:${ss},${ms}`;
+    }
+
+    function buildSrt(sentences, totalDur) {
+      const valid = sentences.filter(Boolean);
+      if (!valid.length) return "";
+      const totalW = valid.reduce((a, s) => a + Math.max(1, s.length), 0);
+      let cursor = 0;
+      return valid.map((s, i) => {
+        const d = totalDur * (Math.max(1, s.length) / totalW);
+        const block = `${i + 1}\n${fmtSrtTime(cursor)} --> ${fmtSrtTime(cursor + Math.max(d, 0.5))}\n${s}\n`;
+        cursor += d;
+        return block;
+      }).join("\n");
+    }
+
+    function downloadTextUrl(content, mime = "text/plain;charset=utf-8") {
+      return URL.createObjectURL(new Blob([content], { type: mime }));
+    }
+
+    // --- Perfis de personalidade ---
+    function getPersona(id) {
+      return state.personas.find((p) => p.id === id) || state.personas[0];
+    }
+
+    function renderPersonas() {
+      const opts = state.personas.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+      ["#videoPersona", "#dubPersona", "#ttsPersona"].forEach((s) => { const el = $(s); if (el) el.innerHTML = opts; });
+      $("#personasList").innerHTML = state.personas.map((p) => `
+        <div class="persona-item">
+          <div class="persona-top">
+            <div>
+              <div class="persona-name">${esc(p.name)}</div>
+              <div class="persona-desc">Estilo: ${esc(p.style)} · Velocidade ${esc(p.rate)}x${p.greeting ? ` · "${esc(p.greeting)}"` : ""}</div>
+            </div>
+            ${!p.isDefault ? `<button class="btn-danger" data-del="${esc(p.id)}" type="button">Excluir</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+      $("#personasList").querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.personas = state.personas.filter((x) => x.id !== btn.dataset.del);
+          localStorage.setItem(STORAGE_PERSONAS, JSON.stringify(state.personas));
+          renderPersonas();
+          toast("Perfil removido.");
+        });
+      });
+    }
+
+    $("#pRate").addEventListener("input", () => { $("#pRateLabel").textContent = `${parseFloat($("#pRate").value).toFixed(2)}x`; });
+    $("#personaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.personas.unshift({
+        id: "p-" + Date.now().toString(36),
+        name: $("#pName").value.trim(),
+        style: $("#pStyle").value,
+        rate: parseFloat($("#pRate").value) || 1.0,
+        pitch: 1.0,
+        greeting: $("#pGreeting").value.trim(),
+        catchphrase: $("#pCatchphrase").value.trim(),
+        isDefault: false,
+      });
+      localStorage.setItem(STORAGE_PERSONAS, JSON.stringify(state.personas));
+      $("#personaForm").reset();
+      $("#pRateLabel").textContent = "1.05x";
+      renderPersonas();
+      toast("Perfil salvo no seu celular!");
+    });
+
+    // --- Fala PT-BR no navegador (Web Speech API) ---
+    function speakPtBr(text, persona) {
+      if (!("speechSynthesis" in window)) {
+        toast("Seu navegador não suporta leitura de voz.", true);
+        return false;
+      }
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = "pt-BR";
+      utt.rate = (persona && persona.rate) || 1.0;
+      utt.pitch = (persona && persona.pitch) || 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const ptBr = voices.find((v) => v.lang && v.lang.toLowerCase().includes("pt-br")) || voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("pt"));
+      if (ptBr) utt.voice = ptBr;
+      window.speechSynthesis.speak(utt);
+      return true;
+    }
+
+    $("#btnStopSpeak").addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+
+    $("#ttsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const p = getPersona($("#ttsPersona").value);
+      let txt = normalizePtBr($("#ttsText").value);
+      if ($("#ttsApplyIntro").checked) txt = applyPersona(txt, p);
+      speakPtBr(txt, p);
+      const box = $("#ttsResult");
+      box.hidden = false;
+      box.innerHTML = `
+        <div class="result-card">
+          <div class="result-meta"><span class="meta-tag">Voz PT-BR do navegador</span><span class="meta-tag">${esc(p.name)}</span></div>
+          <div class="text-preview">${esc(txt)}</div>
+          <div class="result-actions">
+            <button class="btn-secondary" type="button" id="replayTtsBtn">Ouvir de novo</button>
+          </div>
+        </div>
+      `;
+      $("#replayTtsBtn").addEventListener("click", () => speakPtBr(txt, p));
+      toast("Reproduzindo em Português do Brasil!");
+    });
+
+    // --- Gravação da própria voz pelo microfone do Android ---
+    let recChunks = [];
+    $("#btnRecordVoice").addEventListener("click", async () => {
+      const btn = $("#btnRecordVoice");
+      if (state.recorder) { state.recorder.stop(); return; }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        toast("Microfone indisponível neste navegador.", true); return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        const mr = new MediaRecorder(stream);
+        state.recorder = mr;
+        btn.classList.add("is-recording");
+        btn.textContent = "Parar gravação";
+        mr.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
+        mr.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          state.recorder = null;
+          btn.classList.remove("is-recording");
+          btn.textContent = "Gravar minha voz";
+          const blob = new Blob(recChunks, { type: mr.mimeType || "audio/webm" });
+          const url = URL.createObjectURL(blob);
+          const player = $("#voiceRefPlayer");
+          player.src = url; player.hidden = false;
+          const dl = $("#downloadVoiceRef");
+          dl.href = url; dl.hidden = false;
+          toast("Gravação pronta para ouvir e baixar!");
+        };
+        mr.start();
+        toast("Gravando... fale por 10 a 20 segundos.");
+      } catch (_) {
+        toast("Permissão de microfone negada.", true);
+      }
+    });
+
+    // --- Sintetizador Web Audio -> WAV real para download ---
+    function encodeWav(audioBuffer) {
+      const numCh = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const len = audioBuffer.length * numCh * 2 + 44;
+      const buf = new ArrayBuffer(len);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, len - 8, true); writeStr(8, "WAVE");
+      writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true); view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numCh * 2, true); view.setUint16(32, numCh * 2, true);
+      view.setUint16(34, 16, true); writeStr(36, "data"); view.setUint32(40, len - 44, true);
+      let pos = 44;
+      const chans = [];
+      for (let c = 0; c < numCh; c++) chans.push(audioBuffer.getChannelData(c));
+      for (let i = 0; i < audioBuffer.length; i++) {
+        for (let c = 0; c < numCh; c++) {
+          const s = Math.max(-1, Math.min(1, chans[c][i]));
+          view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          pos += 2;
+        }
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    async function synthBuffer(preset, duration, volume = 0.8) {
+      const sr = 44100;
+      const dur = Math.max(0.5, Math.min(20, duration));
+      const ctx = new OfflineAudioContext(2, Math.floor(sr * dur), sr);
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(volume, 0);
+      master.connect(ctx.destination);
+
+      const makeNoise = (pink = true) => {
+        const b = ctx.createBuffer(2, sr * dur, sr);
+        for (let c = 0; c < 2; c++) {
+          const d = b.getChannelData(c);
+          let b0=0,b1=0,b2=0;
+          for (let i = 0; i < d.length; i++) {
+            const w = Math.random() * 2 - 1;
+            if (pink) { b0 = 0.997*b0 + w*0.029; b1 = 0.985*b1 + w*0.032; b2 = 0.95*b2 + w*0.048; d[i] = (b0+b1+b2+w*0.06)*1.6; }
+            else d[i] = w * 0.4;
+          }
+        }
+        const src = ctx.createBufferSource(); src.buffer = b; return src;
+      };
+
+      if (preset === "whoosh") {
+        const src = makeNoise(true);
+        const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.6;
+        f.frequency.setValueAtTime(220, 0);
+        f.frequency.exponentialRampToValueAtTime(2200, dur * 0.5);
+        f.frequency.exponentialRampToValueAtTime(280, dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.01, 0);
+        g.gain.linearRampToValueAtTime(0.9, dur * 0.45);
+        g.gain.exponentialRampToValueAtTime(0.005, dur);
+        src.connect(f).connect(g).connect(master); src.start(0);
+      } else if (preset === "impacto") {
+        const osc = ctx.createOscillator(); osc.type = "sine";
+        osc.frequency.setValueAtTime(150, 0); osc.frequency.exponentialRampToValueAtTime(38, dur * 0.65);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(1.0, 0); g.gain.exponentialRampToValueAtTime(0.005, dur);
+        osc.connect(g).connect(master); osc.start(0); osc.stop(dur);
+      } else if (preset === "chime") {
+        [880, 1318.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = freq;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, idx * 0.08);
+          g.gain.linearRampToValueAtTime(0.45, idx * 0.08 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, dur);
+          osc.connect(g).connect(master); osc.start(idx * 0.08); osc.stop(dur);
+        });
+      } else if (preset === "chuva") {
+        const src = makeNoise(true);
+        const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 0.45;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.01, 0); g.gain.linearRampToValueAtTime(0.55, Math.min(0.6, dur*0.2));
+        g.gain.setValueAtTime(0.55, Math.max(0.1, dur - 0.6)); g.gain.linearRampToValueAtTime(0.01, dur);
+        src.connect(f).connect(g).connect(master); src.start(0);
+      } else if (preset === "lofi") {
+        const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 950;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.01, 0); g.gain.linearRampToValueAtTime(0.32, Math.min(0.8, dur*0.25));
+        g.gain.setValueAtTime(0.32, Math.max(0.1, dur - 0.8)); g.gain.linearRampToValueAtTime(0.01, dur);
+        lp.connect(g).connect(master);
+        [220, 261.63, 329.63, 392].forEach((freq) => {
+          const osc = ctx.createOscillator(); osc.type = "triangle"; osc.frequency.value = freq;
+          osc.connect(lp); osc.start(0); osc.stop(dur);
+        });
+        const hiss = makeNoise(true); const hg = ctx.createGain(); hg.gain.value = 0.06;
+        hiss.connect(hg).connect(lp); hiss.start(0);
+      } else {
+        const src = makeNoise(true);
+        const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+        const g = ctx.createGain(); g.gain.value = 0.4;
+        src.connect(f).connect(g).connect(master); src.start(0);
+      }
+      return await ctx.startRendering();
+    }
+
+    $("#sfxGrid").querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $$("#sfxGrid .preset-btn").forEach((b) => b.classList.remove("is-selected"));
+        btn.classList.add("is-selected");
+        state.sfxPreset = btn.dataset.preset;
+      });
+    });
+    $("#audioVolume").addEventListener("input", () => { $("#audioVolLabel").textContent = `${Math.round(parseFloat($("#audioVolume").value) * 100)}%`; });
+
+    $("#audioForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#btnCreateAudio");
+      btn.disabled = true; btn.textContent = "Sintetizando WAV...";
+      try {
+        const dur = parseFloat($("#audioDuration").value) || 4;
+        const vol = parseFloat($("#audioVolume").value) || 0.8;
+        const audioBuf = await synthBuffer(state.sfxPreset, dur, vol);
+        const wavBlob = encodeWav(audioBuf);
+        const url = URL.createObjectURL(wavBlob);
+        const box = $("#audioResult");
+        box.hidden = false;
+        box.innerHTML = `
+          <div class="result-card">
+            <audio class="result-media" controls src="${url}"></audio>
+            <div class="result-meta"><span class="meta-tag">${esc(state.sfxPreset)}</span><span class="meta-tag">${dur}s · WAV 44.1kHz</span></div>
+            <div class="result-actions"><a class="btn-primary" href="${url}" download="som_${esc(state.sfxPreset)}.wav">Baixar WAV</a></div>
+          </div>
+        `;
+        toast("Áudio WAV gerado direto no celular!");
+      } catch (err) {
+        toast("Erro ao gerar áudio: " + err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Gerar áudio WAV";
+      }
+    });
+
+    // --- Imagens IA gratuitas (Pollinations FLUX) ---
+    function getDims(aspect) {
+      return { "9:16": [720, 1280], "16:9": [1280, 720], "1:1": [1024, 1024] }[aspect] || [720, 1280];
+    }
+
+    $("#imageForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#btnCreateImage");
+      btn.disabled = true; btn.textContent = "Gerando imagem...";
+      const aspect = $("#imageAspect").value;
+      const [w, h] = getDims(aspect);
+      const style = $("#imageStyle").value;
+      const prompt = [$("#imagePrompt").value.trim(), style].filter(Boolean).join(", ");
+      const seed = Math.floor(Math.random() * 999999);
+      const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&nologo=true&model=flux&seed=${seed}`;
+      try {
+        const resp = await fetch(imgUrl);
+        if (!resp.ok) throw new Error("Serviço de imagem ocupado, tente novamente.");
+        const blob = await resp.blob();
+        const localUrl = URL.createObjectURL(blob);
+        const box = $("#imageResult");
+        box.hidden = false;
+        box.innerHTML = `
+          <div class="result-card">
+            <img class="result-media" src="${localUrl}" alt="${esc(prompt)}" />
+            <div class="result-meta"><span class="meta-tag">FLUX grátis</span><span class="meta-tag">${esc(aspect)}</span></div>
+            <div class="result-actions">
+              <a class="btn-primary" href="${localUrl}" download="imagem_estudio_ia.png">Baixar imagem</a>
+              <button class="btn-secondary" id="useImgInVideo" type="button">Usar no vídeo</button>
+            </div>
+          </div>
+        `;
+        $("#useImgInVideo").addEventListener("click", () => {
+          state.scenes.push({ url: localUrl, blob });
+          renderSceneStrip();
+          switchTab("video");
+          toast("Imagem adicionada às cenas do vídeo!");
+        });
+        toast("Imagem gerada!");
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Gerar imagem";
+      }
+    });
+
+    // --- Roteiro PT-BR (Gemini opcional ou modelo local instantâneo) ---
+    $("#btnGenScript").addEventListener("click", async () => {
+      const topic = $("#videoTopic").value.trim();
+      if (!topic) { toast("Digite o tema do vídeo primeiro.", true); return; }
+      const persona = getPersona($("#videoPersona").value);
+      const btn = $("#btnGenScript");
+      btn.disabled = true; btn.textContent = "Escrevendo...";
+      try {
+        let script = "";
+        if (state.settings.geminiKey) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`;
+          const r = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Crie um roteiro curto falado em Português do Brasil (máximo 60 palavras, sem emojis ou rubricas) no estilo ${persona.style} sobre: ${topic}` }] }],
+            }),
+          });
+          if (r.ok) {
+            const d = await r.json();
+            script = d.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+          }
+        }
+        if (!script) {
+          script = `Olha só o que quase ninguém te conta sobre ${topic}. Se você quer resultados rápidos, começa aplicando isso hoje de forma simples. Testa, ajusta pro seu público e mantém consistência. Curtiu essa dica?`;
+        }
+        $("#videoScript").value = applyPersona(normalizePtBr(script), persona);
+        toast("Roteiro criado em PT-BR!");
+      } catch (_) {
+        toast("Erro ao gerar roteiro.", true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Gerar roteiro";
+      }
+    });
+
+    // --- Cenas e renderização real de vídeo no navegador (Canvas + MediaRecorder) ---
+    function renderSceneStrip() {
+      const strip = $("#sceneStrip");
+      strip.innerHTML = state.scenes.map((s, idx) => `
+        <div class="scene-thumb">
+          <img src="${s.url}" alt="Cena ${idx + 1}" />
+          <button type="button" data-rm-scene="${idx}" aria-label="Remover">×</button>
+        </div>
+      `).join("");
+      strip.querySelectorAll("[data-rm-scene]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.scenes.splice(parseInt(b.dataset.rmScene, 10), 1);
+          renderSceneStrip();
+        });
+      });
+    }
+
+    $("#videoPhotos").addEventListener("change", (e) => {
+      Array.from(e.target.files || []).forEach((file) => {
+        state.scenes.push({ url: URL.createObjectURL(file), blob: file });
+      });
+      renderSceneStrip();
+      e.target.value = "";
+    });
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function wrapTextLines(ctx, text, maxW) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    $("#videoForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.MediaRecorder) {
+        toast("Seu navegador não suporta gravação de vídeo.", true); return;
+      }
+      const btn = $("#btnCreateVideo");
+      const wrap = $("#videoProgressWrap");
+      const bar = $("#videoProgressBar");
+      btn.disabled = true; btn.textContent = "Renderizando vídeo...";
+      wrap.hidden = false; bar.style.width = "2%";
+
+      try {
+        const aspect = $("#videoAspect").value;
+        const [W, H] = aspect === "16:9" ? [960, 540] : aspect === "1:1" ? [720, 720] : [540, 960];
+        const dur = Math.max(3, Math.min(45, parseFloat($("#videoDuration").value) || 8));
+        const script = normalizePtBr($("#videoScript").value.trim() || $("#videoTopic").value.trim() || "Estúdio IA BR");
+        const burnSubs = $("#videoBurnSubs").checked;
+        const bgPreset = $("#videoBgPreset").value;
+
+        const imgs = [];
+        for (const s of state.scenes) {
+          try { imgs.push(await loadImageElement(s.url)); } catch (_) {}
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        const stream = canvas.captureStream(24);
+        let audioCtx = null;
+        if (bgPreset !== "none") {
+          try {
+            const buf = await synthBuffer(bgPreset, dur, 0.22);
+            audioCtx = new AudioContext();
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const dest = audioCtx.createMediaStreamDestination();
+            src.connect(dest);
+            src.start();
+            dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+          } catch (_) {}
+        }
+
+        const mime = MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4"
+          : MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+        const ext = mime.includes("mp4") ? "mp4" : "webm";
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
+        const chunks = [];
+        rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+
+        const sentences = splitSentences(script, aspect === "16:9" ? 56 : 38);
+        const start = performance.now();
+
+        const done = new Promise((resolve) => { rec.onstop = resolve; });
+        rec.start();
+
+        function drawFrame() {
+          const elapsed = (performance.now() - start) / 1000;
+          const progress = Math.min(1, elapsed / dur);
+          bar.style.width = `${Math.round(progress * 100)}%`;
+
+          // Fundo / cena com zoom suave (Ken Burns)
+          ctx.fillStyle = "#161511";
+          ctx.fillRect(0, 0, W, H);
+
+          if (imgs.length) {
+            const idx = Math.min(imgs.length - 1, Math.floor(progress * imgs.length));
+            const img = imgs[idx];
+            const localP = (progress * imgs.length) % 1;
+            const scale = Math.max(W / img.width, H / img.height) * (1.0 + localP * 0.08);
+            const dw = img.width * scale, dh = img.height * scale;
+            ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+            ctx.fillStyle = "rgba(0,0,0,0.28)";
+            ctx.fillRect(0, 0, W, H);
+          } else {
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0, "#1c1914");
+            grad.addColorStop(1, "#332611");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "rgba(245,158,11,0.18)";
+            ctx.beginPath();
+            ctx.arc(W * (0.3 + 0.4 * progress), H * 0.36, W * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Legenda queimada
+          if (burnSubs && sentences.length) {
+            const sIdx = Math.min(sentences.length - 1, Math.floor(progress * sentences.length));
+            const fontSize = Math.round(W * 0.055);
+            ctx.font = `700 ${fontSize}px "DM Sans", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            const lines = wrapTextLines(ctx, sentences[sIdx], W * 0.84);
+            const baseY = H * 0.86;
+            lines.reverse().forEach((line, i) => {
+              const y = baseY - i * (fontSize * 1.24);
+              ctx.lineWidth = Math.max(4, fontSize * 0.18);
+              ctx.strokeStyle = "rgba(12,12,10,0.92)";
+              ctx.strokeText(line, W / 2, y);
+              ctx.fillStyle = "#f4f1ea";
+              ctx.fillText(line, W / 2, y);
+            });
+          }
+
+          if (elapsed < dur) requestAnimationFrame(drawFrame);
+          else rec.stop();
+        }
+        requestAnimationFrame(drawFrame);
+        await done;
+        if (audioCtx) audioCtx.close().catch(() => {});
+
+        const videoBlob = new Blob(chunks, { type: mime });
+        const url = URL.createObjectURL(videoBlob);
+        const srtUrl = downloadTextUrl(buildSrt(sentences, dur), "application/x-subrip");
+        const box = $("#videoResult");
+        box.hidden = false;
+        box.innerHTML = `
+          <div class="result-card">
+            <video class="result-media" controls playsinline src="${url}"></video>
+            <div class="result-meta"><span class="meta-tag">${esc(aspect)}</span><span class="meta-tag">${dur}s</span><span class="meta-tag">${ext.toUpperCase()}</span></div>
+            <div class="result-actions">
+              <a class="btn-primary" href="${url}" download="video_estudio_ia.${ext}">Baixar vídeo</a>
+              <a class="btn-secondary" href="${srtUrl}" download="legenda_ptbr.srt">Baixar SRT</a>
+            </div>
+          </div>
+        `;
+        toast("Vídeo criado direto no navegador!");
+      } catch (err) {
+        toast("Erro ao criar vídeo: " + err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Criar e baixar vídeo";
+        setTimeout(() => { wrap.hidden = true; bar.style.width = "0%"; }, 800);
+      }
+    });
+
+    // --- Dublagem PT-BR no navegador ---
+    $("#dubForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("#btnDubRun");
+      btn.disabled = true; btn.textContent = "Traduzindo e adaptando...";
+      try {
+        const raw = $("#dubInputText").value.trim();
+        const lang = $("#dubSourceLang").value;
+        const p = getPersona($("#dubPersona").value);
+        let ptText = raw;
+        if (lang !== "pt") {
+          const resp = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw.slice(0, 480))}&langpair=${lang}|pt-BR`);
+          if (resp.ok) {
+            const data = await resp.json();
+            ptText = data?.responseData?.translatedText || raw;
+          }
+        }
+        const adapted = normalizePtBr(ptText);
+        const sentences = splitSentences(adapted, 58);
+        const estDur = Math.max(3, adapted.length / 13);
+        const srtUrl = downloadTextUrl(buildSrt(sentences, estDur), "application/x-subrip");
+        const vidFile = $("#dubVideoFile").files?.[0];
+        const vidUrl = vidFile ? URL.createObjectURL(vidFile) : "";
+
+        const box = $("#dubResult");
+        box.hidden = false;
+        box.innerHTML = `
+          <div class="result-card">
+            ${vidUrl ? `<video class="result-media" id="dubPreviewVid" controls playsinline muted src="${vidUrl}"></video>` : ""}
+            <div class="result-meta"><span class="meta-tag">Adaptado PT-BR</span><span class="meta-tag">${esc(p.name)}</span></div>
+            <div class="text-preview">${esc(adapted)}</div>
+            <div class="result-actions">
+              <button class="btn-primary" type="button" id="btnPlayDub">Ouvir dublagem PT-BR</button>
+              <a class="btn-secondary" href="${srtUrl}" download="dublagem_ptbr.srt">Baixar legenda SRT</a>
+            </div>
+            <div class="info-box">Dica: ao tocar em "Ouvir dublagem PT-BR", o navegador reproduz a voz brasileira junto com o vídeo sem precisar instalar nada.</div>
+          </div>
+        `;
+        $("#btnPlayDub").addEventListener("click", () => {
+          const v = $("#dubPreviewVid");
+          if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+          speakPtBr(adapted, p);
+        });
+        toast("Dublagem PT-BR pronta!");
+      } catch (err) {
+        toast("Falha ao traduzir: " + err.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = "Traduzir, adaptar e dublar PT-BR";
+      }
+    });
+
+    // --- Ajustes ---
+    $("#setGemini").value = state.settings.geminiKey || "";
+    $("#setMirli").value = state.settings.mirliUrl || "";
+    $("#setCustomTts").value = state.settings.customTtsUrl || "";
+    $("#settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.settings = {
+        geminiKey: $("#setGemini").value.trim(),
+        mirliUrl: $("#setMirli").value.trim(),
+        customTtsUrl: $("#setCustomTts").value.trim(),
+      };
+      localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+      toast("Ajustes salvos no seu navegador!");
+    });
+
+    renderPersonas();
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+  })();
+  </script>
+</body>
+</html>
